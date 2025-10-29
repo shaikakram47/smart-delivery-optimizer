@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Delivery Optimizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .login-container { min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; }
+        .login-card { width: 100%; max-width: 400px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+        .card-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px 15px 0 0 !important; border: none; padding: 2rem; }
+        .dashboard-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); transition: transform 0.2s ease; }
+        .dashboard-card:hover { transform: translateY(-2px); }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; text-transform: uppercase; }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-assigned { background-color: #d1ecf1; color: #0c5460; }
+        .status-delivered { background-color: #d1f2eb; color: #0f5132; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3><i class="fas fa-truck"></i> Smart Delivery Optimizer</h3>
+                    <p class="mb-0">Sign in to your account</p>
+                </div>
+                <div class="card-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" placeholder="Enter your email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                            </button>
+                        </div>
+                        <div class="text-center mt-3">
+                            <p class="mb-0">Don't have an account? 
+                                <a href="#" onclick="toggleMode()" class="text-decoration-none">Sign up here</a>
+                            </p>
+                        </div>
+                    </form>
+
+                    <!-- Registration Form -->
+                    <form id="registerForm" class="hidden">
+                        <div class="mb-3">
+                            <label for="regName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="regName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="regEmail" placeholder="Enter your email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regPhone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="regPhone" placeholder="Enter your phone number" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="regPassword" placeholder="Enter your password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regRole" class="form-label">Role</label>
+                            <select class="form-control" id="regRole">
+                                <option value="dispatcher">Dispatcher</option>
+                                <option value="driver">Driver</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-user-plus me-2"></i>Create Account
+                            </button>
+                        </div>
+                        <div class="text-center mt-3">
+                            <p class="mb-0">Already have an account? 
+                                <a href="#" onclick="toggleMode()" class="text-decoration-none">Sign in here</a>
+                            </p>
+                        </div>
+                    </form>
+
+                    <div id="errorMessage" class="alert alert-danger mt-3 hidden" role="alert"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="hidden">
+        <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-truck me-2"></i>Smart Delivery Optimizer
+                </a>
+                <div class="navbar-nav ms-auto">
+                    <span class="navbar-text me-3" id="userName">Welcome, User</span>
+                    <button class="btn btn-outline-light" onclick="logout()">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid mt-4">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+                    <p class="text-muted">Overview of your delivery operations</p>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="dashboard-card text-center">
+                        <div class="icon text-primary" style="font-size: 2.5rem; margin-bottom: 15px;">
+                            <i class="fas fa-shipping-fast"></i>
+                        </div>
+                        <div class="number" style="font-size: 2rem; font-weight: 700; color: #667eea; margin-bottom: 5px;" id="totalDeliveries">0</div>
+                        <div class="label" style="color: #6c757d; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Total Deliveries</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="dashboard-card text-center">
+                        <div class="icon text-success" style="font-size: 2.5rem; margin-bottom: 15px;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="number" style="font-size: 2rem; font-weight: 700; color: #667eea; margin-bottom: 5px;" id="completedDeliveries">0</div>
+                        <div class="label" style="color: #6c757d; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Completed</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="dashboard-card text-center">
+                        <div class="icon text-warning" style="font-size: 2.5rem; margin-bottom: 15px;">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="number" style="font-size: 2rem; font-weight: 700; color: #667eea; margin-bottom: 5px;" id="activeDrivers">0</div>
+                        <div class="label" style="color: #6c757d; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Active Drivers</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="dashboard-card text-center">
+                        <div class="icon text-info" style="font-size: 2.5rem; margin-bottom: 15px;">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div class="number" style="font-size: 2rem; font-weight: 700; color: #667eea; margin-bottom: 5px;" id="activeRoutes">0</div>
+                        <div class="label" style="color: #6c757d; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Active Routes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Recent Deliveries</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="deliveriesList">
+                                <p class="text-muted">Loading deliveries...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary" onclick="openCreateDeliveryModal()">
+                                    <i class="fas fa-plus me-2"></i>New Delivery
+                                </button>
+                                <button class="btn btn-success" onclick="openAddDriverModal()">
+                                    <i class="fas fa-user-plus me-2"></i>Add Driver
+                                </button>
+                                <button class="btn btn-warning" onclick="openOptimizeRoutesModal()">
+                                    <i class="fas fa-route me-2"></i>Optimize Routes
+                                </button>
+                                <button class="btn btn-info" onclick="openTrackingModal()">
+                                    <i class="fas fa-map-marked-alt me-2"></i>Live Tracking
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Delivery Modal -->
+    <div class="modal fade" id="createDeliveryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-box me-2"></i>Create Delivery</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createDeliveryForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Customer Name</label>
+                                <input type="text" class="form-control" id="cd_name" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="cd_phone" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="cd_email" required>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">Pickup Address</label>
+                                <input type="text" class="form-control" id="cd_pickup" placeholder="e.g. 123 Main St, City" required>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Delivery Address</label>
+                                <input type="text" class="form-control" id="cd_drop" placeholder="e.g. 456 Oak Ave, City" required>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Weight (kg)</label>
+                                <input type="number" min="0" step="0.1" class="form-control" id="cd_weight" value="1" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Priority</label>
+                                <select id="cd_priority" class="form-control">
+                                    <option value="normal">Normal</option>
+                                    <option value="high">High</option>
+                                    <option value="urgent">Urgent</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Pickup Time</label>
+                                <input type="datetime-local" class="form-control" id="cd_pickup_time" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Delivery Time</label>
+                                <input type="datetime-local" class="form-control" id="cd_delivery_time" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Fee ($)</label>
+                                <input type="number" min="0" step="0.01" class="form-control" id="cd_fee" value="10" required>
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label">Notes</label>
+                                <input type="text" class="form-control" id="cd_notes" placeholder="Optional">
+                            </div>
+                        </div>
+                    </form>
+                    <div id="cd_error" class="alert alert-danger mt-3 d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="cd_submit_btn" onclick="submitCreateDelivery()">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Driver Modal -->
+    <div class="modal fade" id="addDriverModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Add Driver</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addDriverForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Driver Name</label>
+                                <input type="text" class="form-control" id="ad_name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="ad_email" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="ad_phone" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">License Number</label>
+                                <input type="text" class="form-control" id="ad_license" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Vehicle Type</label>
+                                <select id="ad_vehicle" class="form-control" required>
+                                    <option value="bike">Bike</option>
+                                    <option value="car">Car</option>
+                                    <option value="van">Van</option>
+                                    <option value="truck">Truck</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Vehicle Capacity</label>
+                                <input type="number" min="1" class="form-control" id="ad_capacity" value="5" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Current Latitude</label>
+                                <input type="number" step="any" class="form-control" id="ad_lat" placeholder="e.g. 40.7128" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Current Longitude</label>
+                                <input type="number" step="any" class="form-control" id="ad_lng" placeholder="e.g. -74.0060" required>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="ad_error" class="alert alert-danger mt-3 d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" id="ad_submit_btn" onclick="submitAddDriver()">Add Driver</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optimize Routes Modal -->
+    <div class="modal fade" id="optimizeRoutesModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-route me-2"></i>Optimize Routes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Driver</label>
+                        <select id="or_driver" class="form-control" required>
+                            <option value="">Loading drivers...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Deliveries</label>
+                        <div id="or_deliveries" style="max-height: 200px; overflow-y: auto; border: 1px solid #dee2e6; padding: 10px; border-radius: 5px;">
+                            <p class="text-muted">Loading deliveries...</p>
+                        </div>
+                    </div>
+                    <div id="or_result" class="alert alert-info d-none">
+                        <h6>Optimization Result:</h6>
+                        <div id="or_result_content"></div>
+                    </div>
+                    <div id="or_error" class="alert alert-danger mt-3 d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-warning" id="or_optimize_btn" onclick="runOptimization()">Optimize Routes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Tracking Modal -->
+    <div class="modal fade" id="trackingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-map-marked-alt me-2"></i>Live Tracking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Active Drivers</h6>
+                            <div id="tracking_drivers" style="max-height: 300px; overflow-y: auto;">
+                                <p class="text-muted">Loading drivers...</p>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <h6>Map View</h6>
+                            <div id="tracking_map" style="height: 400px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; display: flex; align-items: center; justify-content: center;">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marked-alt fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">Interactive map would be displayed here</p>
+                                    <small class="text-muted">Integration with Google Maps or Leaflet</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tracking_error" class="alert alert-danger mt-3 d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info" onclick="refreshTracking()">Refresh</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentUser = null;
+        let authToken = null;
+
+        // Check if user is already logged in
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            if (token) {
+                authToken = token;
+                checkAuthStatus();
+            }
+        };
+
+        function toggleMode() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            if (loginForm.classList.contains('hidden')) {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            } else {
+                loginForm.classList.add('hidden');
+                // Show the registration form when toggling from login
+                registerForm.classList.remove('hidden');
+            }
+            errorMessage.classList.add('hidden');
+        }
+
+        function showError(message) {
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+
+        function hideError() {
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.classList.add('hidden');
+        }
+
+        async function login(email, password) {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', authToken);
+                    showDashboard();
+                    hideError();
+                } else {
+                    showError(data.message || 'Login failed');
+                }
+            } catch (error) {
+                showError('Network error. Please check if the server is running.');
+            }
+        }
+
+        async function register(userData) {
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', authToken);
+                    showDashboard();
+                    hideError();
+                } else {
+                    showError(data.message || 'Registration failed');
+                }
+            } catch (error) {
+                showError('Network error. Please check if the server is running.');
+            }
+        }
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    currentUser = await response.json();
+                    showDashboard();
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                logout();
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.name}`;
+            loadDashboardData();
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            hideError();
+        }
+
+        async function loadDashboardData() {
+            try {
+                // First update existing drivers to ensure they have proper status
+                await updateExistingDrivers();
+                
+                // Load deliveries
+                const deliveriesResponse = await fetch(`${API_BASE}/deliveries?limit=5`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (deliveriesResponse.ok) {
+                    const deliveriesData = await deliveriesResponse.json();
+                    document.getElementById('totalDeliveries').textContent = deliveriesData.total || 0;
+                    displayDeliveries(deliveriesData.deliveries || []);
+                }
+
+                // Load completed deliveries
+                const completedResponse = await fetch(`${API_BASE}/deliveries?status=delivered`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (completedResponse.ok) {
+                    const completedData = await completedResponse.json();
+                    document.getElementById('completedDeliveries').textContent = completedData.total || 0;
+                }
+
+                // Load drivers
+                const driversResponse = await fetch(`${API_BASE}/drivers`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (driversResponse.ok) {
+                    const driversData = await driversResponse.json();
+                    const activeDrivers = driversData.drivers ? driversData.drivers.filter(d => d.isOnline !== false).length : 0;
+                    document.getElementById('activeDrivers').textContent = activeDrivers;
+                }
+
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        function displayDeliveries(deliveries) {
+            const container = document.getElementById('deliveriesList');
+            
+            if (deliveries.length === 0) {
+                container.innerHTML = '<p class="text-muted">No deliveries found</p>';
+                return;
+            }
+
+            const html = deliveries.map(delivery => `
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                    <div>
+                        <strong>${delivery.orderNumber}</strong>
+                        <br>
+                        <small class="text-muted">${delivery.customer.name}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="status-badge status-${delivery.status}">${delivery.status}</span>
+                        <br>
+                        <small class="text-muted">$${delivery.deliveryFee || delivery.fee || 0}</small>
+                        <br>
+                        <div class="mt-1">
+                            <button class="btn btn-sm btn-primary me-1" onclick="editDelivery('${delivery._id}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteDelivery('${delivery._id}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        let createDeliveryModal;
+        function openCreateDeliveryModal() {
+            hideError();
+            if (!createDeliveryModal) {
+                createDeliveryModal = new bootstrap.Modal(document.getElementById('createDeliveryModal'));
+                
+                // Reset modal on close
+                createDeliveryModal._element.addEventListener('hidden.bs.modal', function() {
+                    // Reset form to create mode
+                    const form = document.getElementById('createDeliveryForm');
+                    form.reset();
+                    
+                    // Reset submit button
+                    const submitBtn = document.getElementById('cd_submit_btn');
+                    submitBtn.textContent = 'Create';
+                    submitBtn.onclick = submitCreateDelivery;
+                    
+                    // Remove hidden field if it exists
+                    const hiddenInput = document.getElementById('editing_delivery_id');
+                    if (hiddenInput) {
+                        hiddenInput.remove();
+                    }
+                    
+                    // Clear error message
+                    document.getElementById('cd_error').classList.add('d-none');
+                });
+            }
+            // default times: now +1h and +3h
+            const now = new Date();
+            const pad = (n)=> (n<10? '0'+n : n);
+            const toLocal = (d)=> `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            const p = new Date(Date.now()+60*60*1000);
+            const d = new Date(Date.now()+3*60*60*1000);
+            document.getElementById('cd_pickup_time').value = toLocal(p);
+            document.getElementById('cd_delivery_time').value = toLocal(d);
+            createDeliveryModal.show();
+        }
+
+        async function geocode(address) {
+            try {
+                const res = await fetch(`${API_BASE}/optimization/geocode`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+                    body: JSON.stringify({ address })
+                });
+                if (!res.ok) {
+                    const errorData = await res.json().catch(() => ({}));
+                    throw new Error(errorData.message || 'Geocoding failed');
+                }
+                return res.json();
+            } catch (error) {
+                console.warn('Geocoding failed for address:', address, error);
+                // Return default coordinates based on common city names
+                const lowerAddress = address.toLowerCase();
+                if (lowerAddress.includes('hyderabad') || lowerAddress.includes('hyd')) {
+                    return { latitude: 17.3850, longitude: 78.4867 };
+                } else if (lowerAddress.includes('delhi') || lowerAddress.includes('new delhi')) {
+                    return { latitude: 28.7041, longitude: 77.1025 };
+                } else if (lowerAddress.includes('mumbai') || lowerAddress.includes('bombay')) {
+                    return { latitude: 19.0760, longitude: 72.8777 };
+                } else if (lowerAddress.includes('bangalore') || lowerAddress.includes('bengaluru')) {
+                    return { latitude: 12.9716, longitude: 77.5946 };
+                } else if (lowerAddress.includes('chennai') || lowerAddress.includes('madras')) {
+                    return { latitude: 13.0827, longitude: 80.2707 };
+                } else if (lowerAddress.includes('kolkata') || lowerAddress.includes('calcutta')) {
+                    return { latitude: 22.5726, longitude: 88.3639 };
+                } else {
+                    // Default to Hyderabad if no city match
+                    return { latitude: 17.3850, longitude: 78.4867 };
+                }
+            }
+        }
+
+        async function submitCreateDelivery() {
+            const btn = document.getElementById('cd_submit_btn');
+            const showErr = (m)=>{ const el=document.getElementById('cd_error'); el.textContent=m; el.classList.remove('d-none'); };
+            document.getElementById('cd_error').classList.add('d-none');
+            btn.disabled = true; btn.textContent = 'Creating...';
+            try {
+                const customer = {
+                    name: document.getElementById('cd_name').value,
+                    phone: document.getElementById('cd_phone').value,
+                    email: document.getElementById('cd_email').value
+                };
+                const pickupAddr = document.getElementById('cd_pickup').value;
+                const dropAddr = document.getElementById('cd_drop').value;
+                const pickupGeo = await geocode(pickupAddr);
+                const dropGeo = await geocode(dropAddr);
+
+                const payload = {
+                    customer,
+                    pickupLocation: {
+                        address: pickupAddr,
+                        coordinates: { type: 'Point', coordinates: [pickupGeo.longitude, pickupGeo.latitude] }
+                    },
+                    deliveryLocation: {
+                        address: dropAddr,
+                        coordinates: { type: 'Point', coordinates: [dropGeo.longitude, dropGeo.latitude] }
+                    },
+                    package: { weight: parseFloat(document.getElementById('cd_weight').value) },
+                    priority: document.getElementById('cd_priority').value,
+                    status: 'pending',
+                    scheduledPickup: new Date(document.getElementById('cd_pickup_time').value).toISOString(),
+                    scheduledDelivery: new Date(document.getElementById('cd_delivery_time').value).toISOString(),
+                    deliveryFee: parseFloat(document.getElementById('cd_fee').value),
+                    notes: document.getElementById('cd_notes').value
+                };
+
+                const res = await fetch(`${API_BASE}/deliveries`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const data = await res.json().catch(()=>({}));
+                    throw new Error(data.message || 'Failed to create delivery');
+                }
+                // Refresh dashboard data and close
+                await loadDashboardData();
+                createDeliveryModal.hide();
+                alert('Delivery created successfully!');
+            } catch (e) {
+                showErr(e.message || 'Unexpected error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Create';
+            }
+        }
+
+        let addDriverModal, optimizeRoutesModal, trackingModal;
+
+        function openAddDriverModal() {
+            hideError();
+            if (!addDriverModal) {
+                addDriverModal = new bootstrap.Modal(document.getElementById('addDriverModal'));
+            }
+            addDriverModal.show();
+        }
+
+        async function submitAddDriver() {
+            const btn = document.getElementById('ad_submit_btn');
+            const showErr = (m)=>{ const el=document.getElementById('ad_error'); el.textContent=m; el.classList.remove('d-none'); };
+            document.getElementById('ad_error').classList.add('d-none');
+            btn.disabled = true; btn.textContent = 'Adding...';
+            try {
+                // First create user account
+                const userData = {
+                    name: document.getElementById('ad_name').value,
+                    email: document.getElementById('ad_email').value,
+                    phone: document.getElementById('ad_phone').value,
+                    password: 'temp123', // Default password
+                    role: 'driver'
+                };
+                const userRes = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                if (!userRes.ok) {
+                    const data = await userRes.json().catch(()=>({}));
+                    throw new Error(data.message || 'Failed to create user account');
+                }
+                const user = await userRes.json();
+
+                // Then create driver profile
+                const driverData = {
+                    user: user.user.id,
+                    licenseNumber: document.getElementById('ad_license').value,
+                    vehicleType: document.getElementById('ad_vehicle').value,
+                    vehicleCapacity: parseInt(document.getElementById('ad_capacity').value),
+                    currentLocation: {
+                        type: 'Point',
+                        coordinates: [
+                            parseFloat(document.getElementById('ad_lng').value),
+                            parseFloat(document.getElementById('ad_lat').value)
+                        ]
+                    },
+                    isAvailable: true,
+                    isOnline: true
+                };
+                const driverRes = await fetch(`${API_BASE}/drivers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+                    body: JSON.stringify(driverData)
+                });
+                if (!driverRes.ok) {
+                    const data = await driverRes.json().catch(()=>({}));
+                    throw new Error(data.message || 'Failed to create driver profile');
+                }
+                await loadDashboardData();
+                addDriverModal.hide();
+            } catch (e) {
+                showErr(e.message || 'Unexpected error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Add Driver';
+            }
+        }
+
+        function openOptimizeRoutesModal() {
+            hideError();
+            if (!optimizeRoutesModal) {
+                optimizeRoutesModal = new bootstrap.Modal(document.getElementById('optimizeRoutesModal'));
+            }
+            loadDriversForOptimization();
+            loadDeliveriesForOptimization();
+            optimizeRoutesModal.show();
+        }
+
+        async function loadDriversForOptimization() {
+            try {
+                // Load all drivers first, then filter in JavaScript
+                const res = await fetch(`${API_BASE}/drivers`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const select = document.getElementById('or_driver');
+                    select.innerHTML = '<option value="">Select a driver</option>';
+                    
+                    // Filter drivers that are available and online, or show all if none match
+                    let drivers = data.drivers || [];
+                    console.log('All drivers loaded:', drivers);
+                    
+                    const availableDrivers = drivers.filter(driver => 
+                        driver.isAvailable !== false && driver.isOnline !== false
+                    );
+                    
+                    console.log('Available drivers:', availableDrivers);
+                    
+                    // If no available drivers, show all drivers
+                    const driversToShow = availableDrivers.length > 0 ? availableDrivers : drivers;
+                    
+                    console.log('Drivers to show:', driversToShow);
+                    
+                    driversToShow.forEach(driver => {
+                        const option = document.createElement('option');
+                        option.value = driver._id;
+                        const status = driver.isAvailable === false ? ' (Busy)' : 
+                                     driver.isOnline === false ? ' (Offline)' : ' (Available)';
+                        option.textContent = `${driver.user.name} (${driver.vehicleType})${status}`;
+                        select.appendChild(option);
+                    });
+                    
+                    if (driversToShow.length === 0) {
+                        select.innerHTML = '<option value="">No drivers found</option>';
+                    }
+                } else {
+                    console.error('Failed to load drivers:', res.status);
+                    const select = document.getElementById('or_driver');
+                    select.innerHTML = '<option value="">Error loading drivers</option>';
+                }
+            } catch (e) {
+                console.error('Error loading drivers:', e);
+                const select = document.getElementById('or_driver');
+                select.innerHTML = '<option value="">Error loading drivers</option>';
+            }
+        }
+
+        async function loadDeliveriesForOptimization() {
+            try {
+                const res = await fetch(`${API_BASE}/deliveries?status=pending`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const container = document.getElementById('or_deliveries');
+                    if (data.deliveries.length === 0) {
+                        container.innerHTML = '<p class="text-muted">No pending deliveries found</p>';
+                        return;
+                    }
+                    container.innerHTML = data.deliveries.map(delivery => `
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="${delivery._id}" id="delivery_${delivery._id}">
+                            <label class="form-check-label" for="delivery_${delivery._id}">
+                                ${delivery.orderNumber} - ${delivery.customer.name} (${delivery.priority})
+                            </label>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Error loading deliveries:', e);
+            }
+        }
+
+        async function runOptimization() {
+            const btn = document.getElementById('or_optimize_btn');
+            const showErr = (m)=>{ const el=document.getElementById('or_error'); el.textContent=m; el.classList.remove('d-none'); };
+            const showResult = (content)=>{ const el=document.getElementById('or_result'); el.classList.remove('d-none'); document.getElementById('or_result_content').innerHTML=content; };
+            document.getElementById('or_error').classList.add('d-none');
+            document.getElementById('or_result').classList.add('d-none');
+            btn.disabled = true; btn.textContent = 'Optimizing...';
+            try {
+                const driverId = document.getElementById('or_driver').value;
+                const selectedDeliveries = Array.from(document.querySelectorAll('#or_deliveries input:checked')).map(cb => cb.value);
+                if (!driverId || selectedDeliveries.length === 0) {
+                    throw new Error('Please select a driver and at least one delivery');
+                }
+                const res = await fetch(`${API_BASE}/optimization/optimize`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+                    body: JSON.stringify({ driverId, deliveryIds: selectedDeliveries })
+                });
+                if (!res.ok) {
+                    const data = await res.json().catch(()=>({}));
+                    throw new Error(data.message || 'Optimization failed');
+                }
+                const result = await res.json();
+                showResult(`
+                    <p><strong>Route created successfully!</strong></p>
+                    <p>Total Distance: ${result.optimization.totalDistance.toFixed(2)} km</p>
+                    <p>Total Duration: ${result.optimization.totalDuration.toFixed(0)} minutes</p>
+                    <p>Optimization Score: ${result.optimization.score.toFixed(1)}/100</p>
+                `);
+                await loadDashboardData();
+            } catch (e) {
+                showErr(e.message || 'Unexpected error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Optimize Routes';
+            }
+        }
+
+        function openTrackingModal() {
+            hideError();
+            if (!trackingModal) {
+                trackingModal = new bootstrap.Modal(document.getElementById('trackingModal'));
+            }
+            loadTrackingData();
+            trackingModal.show();
+        }
+
+        async function loadTrackingData() {
+            try {
+                const res = await fetch(`${API_BASE}/drivers`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const container = document.getElementById('tracking_drivers');
+                    const drivers = data.drivers || [];
+                    
+                    if (drivers.length === 0) {
+                        container.innerHTML = '<p class="text-muted">No drivers found</p>';
+                        return;
+                    }
+                    
+                    // Show all drivers, but prioritize online ones
+                    const onlineDrivers = drivers.filter(driver => driver.isOnline !== false);
+                    const driversToShow = onlineDrivers.length > 0 ? onlineDrivers : drivers;
+                    
+                    container.innerHTML = driversToShow.map(driver => `
+                        <div class="card mb-2">
+                            <div class="card-body p-2">
+                                <h6 class="card-title mb-1">${driver.user.name}</h6>
+                                <small class="text-muted">${driver.vehicleType} • Rating: ${driver.rating}/5</small>
+                                <div class="mt-1">
+                                    <span class="badge ${driver.isAvailable ? 'bg-success' : 'bg-warning'}">
+                                        ${driver.isAvailable ? 'Available' : 'Busy'}
+                                    </span>
+                                    ${driver.isOnline === false ? '<span class="badge bg-secondary ms-1">Offline</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p class="text-muted">Error loading drivers</p>';
+                }
+            } catch (e) {
+                console.error('Error loading tracking data:', e);
+                const container = document.getElementById('tracking_drivers');
+                container.innerHTML = '<p class="text-muted">Error loading drivers</p>';
+            }
+        }
+
+        function refreshTracking() {
+            loadTrackingData();
+        }
+
+        // Edit Delivery function
+        async function editDelivery(deliveryId) {
+            try {
+                const res = await fetch(`${API_BASE}/deliveries/${deliveryId}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (!res.ok) {
+                    alert('Failed to load delivery details');
+                    return;
+                }
+                const delivery = await res.json();
+                
+                // Populate the modal with existing delivery data
+                document.getElementById('cd_name').value = delivery.customer.name;
+                document.getElementById('cd_phone').value = delivery.customer.phone;
+                document.getElementById('cd_email').value = delivery.customer.email || '';
+                document.getElementById('cd_pickup').value = delivery.pickupLocation.address;
+                document.getElementById('cd_drop').value = delivery.deliveryLocation.address;
+                document.getElementById('cd_weight').value = delivery.package?.weight || delivery.weight || 1;
+                document.getElementById('cd_priority').value = delivery.priority;
+                document.getElementById('cd_pickup_time').value = new Date(delivery.scheduledPickup).toISOString().slice(0, 16);
+                document.getElementById('cd_delivery_time').value = new Date(delivery.scheduledDelivery).toISOString().slice(0, 16);
+                document.getElementById('cd_fee').value = delivery.deliveryFee || delivery.fee || 0;
+                document.getElementById('cd_notes').value = delivery.notes || '';
+                
+                // Add a hidden field to store the delivery ID
+                if (!document.getElementById('editing_delivery_id')) {
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.id = 'editing_delivery_id';
+                    document.getElementById('createDeliveryModal').querySelector('.modal-body').appendChild(hiddenInput);
+                }
+                document.getElementById('editing_delivery_id').value = deliveryId;
+                
+                // Update the submit button
+                const submitBtn = document.getElementById('cd_submit_btn');
+                submitBtn.textContent = 'Update Delivery';
+                submitBtn.onclick = updateDelivery;
+                
+                // Open the modal
+                openCreateDeliveryModal();
+            } catch (e) {
+                console.error('Error loading delivery:', e);
+                alert('Failed to load delivery details');
+            }
+        }
+
+        async function updateDelivery() {
+            const btn = document.getElementById('cd_submit_btn');
+            const deliveryId = document.getElementById('editing_delivery_id').value;
+            const showErr = (m)=>{ const el=document.getElementById('cd_error'); el.textContent=m; el.classList.remove('d-none'); };
+            document.getElementById('cd_error').classList.add('d-none');
+            btn.disabled = true; btn.textContent = 'Updating...';
+            try {
+                const customer = {
+                    name: document.getElementById('cd_name').value,
+                    phone: document.getElementById('cd_phone').value,
+                    email: document.getElementById('cd_email').value
+                };
+                const pickupAddr = document.getElementById('cd_pickup').value;
+                const dropAddr = document.getElementById('cd_drop').value;
+                const pickupGeo = await geocode(pickupAddr);
+                const dropGeo = await geocode(dropAddr);
+
+                const payload = {
+                    customer,
+                    pickupLocation: {
+                        address: pickupAddr,
+                        coordinates: { type: 'Point', coordinates: [pickupGeo.longitude, pickupGeo.latitude] }
+                    },
+                    deliveryLocation: {
+                        address: dropAddr,
+                        coordinates: { type: 'Point', coordinates: [dropGeo.longitude, dropGeo.latitude] }
+                    },
+                    package: { weight: parseFloat(document.getElementById('cd_weight').value) },
+                    priority: document.getElementById('cd_priority').value,
+                    status: 'pending',
+                    scheduledPickup: new Date(document.getElementById('cd_pickup_time').value).toISOString(),
+                    scheduledDelivery: new Date(document.getElementById('cd_delivery_time').value).toISOString(),
+                    deliveryFee: parseFloat(document.getElementById('cd_fee').value),
+                    notes: document.getElementById('cd_notes').value
+                };
+
+                const res = await fetch(`${API_BASE}/deliveries/${deliveryId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const data = await res.json().catch(()=>({}));
+                    throw new Error(data.message || 'Failed to update delivery');
+                }
+                await loadDashboardData();
+                createDeliveryModal.hide();
+                alert('Delivery updated successfully!');
+            } catch (e) {
+                showErr(e.message || 'Unexpected error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Update Delivery';
+            }
+        }
+
+        // Delete Delivery function
+        async function deleteDelivery(deliveryId) {
+            if (!confirm('Are you sure you want to delete this delivery?')) {
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/deliveries/${deliveryId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (!res.ok) {
+                    const data = await res.json().catch(()=>({}));
+                    alert(data.message || 'Failed to delete delivery');
+                    return;
+                }
+                await loadDashboardData();
+                alert('Delivery deleted successfully!');
+            } catch (e) {
+                console.error('Error deleting delivery:', e);
+                alert('Failed to delete delivery');
+            }
+        }
+
+        // Function to update existing drivers to be online and available
+        async function updateExistingDrivers() {
+            try {
+                const res = await fetch(`${API_BASE}/drivers`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const drivers = data.drivers || [];
+                    
+                    // Update drivers that don't have isOnline or isAvailable set
+                    for (const driver of drivers) {
+                        if (driver.isOnline === undefined || driver.isAvailable === undefined) {
+                            await fetch(`${API_BASE}/drivers/${driver._id}`, {
+                                method: 'PUT',
+                                headers: { 
+                                    'Content-Type': 'application/json', 
+                                    'Authorization': `Bearer ${authToken}` 
+                                },
+                                body: JSON.stringify({
+                                    isOnline: driver.isOnline !== undefined ? driver.isOnline : true,
+                                    isAvailable: driver.isAvailable !== undefined ? driver.isAvailable : true
+                                })
+                            });
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Error updating existing drivers:', e);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            login(email, password);
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userData = {
+                name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value,
+                phone: document.getElementById('regPhone').value,
+                password: document.getElementById('regPassword').value,
+                role: document.getElementById('regRole').value
+            };
+            register(userData);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: smart-delivery-api
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+  - type: static
+    name: smart-delivery-client
+    buildCommand: ""
+    staticPublishPath: client
+    headers:
+      - path: /
+        name: Cache-Control
+        value: no-cache
